@@ -1,0 +1,7 @@
+{
+  "publicReady": true,
+  "scope": "Pattern scan only; does not guarantee absence of secrets.",
+  "runtimeDataIncluded": false,
+  "findings": [],
+  "remaining": []
+}

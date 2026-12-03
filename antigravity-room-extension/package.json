@@ -1,0 +1,33 @@
+{
+  "name": "native-room-bridge",
+  "displayName": "Local AI Room Bridge",
+  "publisher": "connectai-local",
+  "version": "0.1.1",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "main": "./extension.cjs",
+  "description": "Connect this existing Antigravity conversation to the user's local dashboard.",
+  "activationEvents": [
+    "onStartupFinished",
+    "onUri"
+  ],
+  "extensionDependencies": [
+    "google.google-antigravity"
+  ],
+  "categories": [
+    "Other"
+  ],
+  "contributes": {
+    "configuration": {
+      "title": "Local AI Room",
+      "properties": {
+        "localAiRoom.dashboardDirectory": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to the dashboard source folder containing relay.mjs. Configure locally; do not commit private connection settings."
+        }
+      }
+    }
+  }
+}

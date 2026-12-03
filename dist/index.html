@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="9개 채널 비교 그래프, Day 5 개선 분석, 제미나이×코덱스 실시간 검수 토론 및 최종 요약 대시보드">
+<title>제미나이 × 코덱스 로컬 검수 대시보드</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<div class="dashboard">
+  <!-- 1. 상단 헤더 -->
+  <header class="dash-header">
+    <div class="participants" aria-hidden="true"><span class="avatar gemini">✦</span><span class="avatar codex">⌘</span></div>
+    <div class="heading">
+      <h1 id="room-title">제미나이 <span>×</span> 코덱스 로컬 대시보드</h1>
+      <p id="room-status" aria-live="polite">연결 확인 중</p>
+    </div>
+    <div class="header-right">
+      <span class="badge-local">🔒 127.0.0.1 로컬 전용</span>
+      <div class="connection" id="connection"><i></i><span>연결 중</span></div>
+    </div>
+  </header>
+
+  <!-- 2. 상단 분석: 9개 채널 비교 그래프 + 다음 날 채널별 부족한 부분 분석 -->
+  <section class="analytics-grid" aria-label="9개 채널 비교 분석 및 내일 개선점">
+    <div class="card chart-card">
+      <div class="card-head">
+        <div>
+          <h2>📊 9개 채널 현황 비교 그래프</h2>
+          <p id="analytics-meta" class="sub">목표: 채널당 2,000명 (2026-12-24까지)</p>
+        </div>
+        <div class="tab-group" role="tablist" aria-label="그래프 지표 전환">
+          <button type="button" class="tab active" data-metric="followers">구독·팔로워</button>
+          <button type="button" class="tab" data-metric="views">조회·노출</button>
+        </div>
+      </div>
+      <div id="channel-chart" class="chart-bars"></div>
+    </div>
+
+    <div class="card gaps-card">
+      <div class="card-head">
+        <div>
+          <h2>🧭 내일(Day 5) 채널별 부족한 점 & 짧은 수정안</h2>
+          <p class="sub">코덱스 + 제미나이 공동 분석 (어제·오늘 대조)</p>
+        </div>
+      </div>
+      <div id="channel-gaps" class="gaps-list"></div>
+    </div>
+  </section>
+
+  <!-- 3. 중간: 실시간 검수 토론 채팅 -->
+  <main class="room" aria-labelledby="room-title">
+    <div class="room-bar">
+      <strong>💬 실시간 검수 토론</strong>
+      <span id="review-status" class="status-pill">토론 대기</span>
+    </div>
+    <section class="conversation" id="conversation" aria-label="실시간 검수 대화" tabindex="0">
+      <div id="idle" class="idle">
+        <div class="idle-icon" aria-hidden="true">⌁</div>
+        <h2>검수 대기 중</h2>
+        <p id="idle-message">제미나이가 초안을 보내면 두 에이전트의 대화가 시작됩니다.</p>
+        <a id="local-link" href="http://127.0.0.1:43127/" hidden>이 PC에서 채팅 열기 ↗</a>
+      </div>
+      <div id="messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+      <div id="typing" class="typing" aria-live="polite" hidden></div>
+    </section>
+    <footer class="room-footer">
+      <span><i></i> 자동 검수 채팅 (80점 이상 통과 · 최대 3회)</span>
+      <button type="button" id="jump" hidden>새 메시지 보기 ↓</button>
+      <span id="run-count">검수 0건</span>
+    </footer>
+  </main>
+
+  <!-- 4. 하단: 제미나이 × 코덱스 토론 최종 정리 표 -->
+  <section class="card summary-card" aria-label="토론 최종 정리 표">
+    <div class="card-head">
+      <div>
+        <h2>📋 토론 최종 정리 표</h2>
+        <p class="sub">제미나이와 코덱스 토론이 끝나면 회차별 점수·핵심 수정사항·최종 판정이 아래 표에 자동 정리됩니다.</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="summary-table">
+        <thead>
+          <tr>
+            <th>채널</th>
+            <th>콘텐츠 제목</th>
+            <th>점수 추이</th>
+            <th>최종 판정</th>
+            <th>핵심 수정 · 합의 요약</th>
+          </tr>
+        </thead>
+        <tbody id="summary-tbody">
+          <tr class="empty-row"><td colspan="5">아직 완료된 토론이 없습니다. 토론이 끝나면 자동으로 요약 표가 채워집니다.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+</body>
+</html>

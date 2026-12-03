@@ -1,0 +1,23 @@
+{
+  "name": "local-ai-review-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Windows desktop dashboard for local Codex and Antigravity collaboration and content review",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "check": "node scripts/check-source.mjs",
+    "test": "node --test *.test.mjs app/server-controller.test.cjs",
+    "audit:public": "node scripts/audit-public.mjs",
+    "start": "electron .",
+    "build:win": "node scripts/package-win.mjs"
+  },
+  "license": "MIT",
+  "main": "app/main.cjs",
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.6.0"
+  }
+}

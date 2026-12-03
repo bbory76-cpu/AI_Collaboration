@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { openStore, campaignDay } from './dashboard-store.mjs';
+
+test('daily snapshots and real reviews survive closing and reopening SQLite', () => {
+  const dir = mkdtempSync(join(tmpdir(),'dashboard-sqlite-test-'));
+  const file = join(dir,'test.sqlite');
+  let s = openStore(file);
+  s.saveSnapshot({date:'2026-12-02',channels:[{name:'유튜브 예시스토리',followers:0,views:1339}]});
+  s.saveSnapshot({date:'2026-12-03',channels:[{name:'유튜브 예시스토리',followers:2,views:1600}]});
+  s.saveRun({id:'real-review',state:'complete',messages:[{text:'실제 검수'}]});
+  s.db.close(); s=openStore(file);
+  assert.equal(s.get().day,10);
+  assert.equal(s.get('2026-12-02').channels[0].followers,0);
+  assert.equal(s.get().channels.length,10);
+  assert.equal(s.get().channels[1].followers,null);
+  assert.equal(s.get('2026-12-04'),null);
+  assert.equal(s.loadRuns()[0].messages[0].text,'실제 검수');
+  s.db.close();
+});
+test('new day files are imported without server restart and explicit JSON wins over prose', () => {
+  const dir=mkdtempSync(join(tmpdir(),'dashboard-import-test-'));
+  const src=join(dir,'out'); mkdirSync(src);
+  const s=openStore(join(dir,'test.sqlite'));
+  writeFileSync(join(src,'day9_retro_input.md'),'# Day 9 (2026-12-02)\n| 유튜브 예시스토리 | **0명** | **1,339회** | 개선 필요 |');
+  s.syncSources(src); assert.equal(s.get().channels[0].views,1339);
+  writeFileSync(join(src,'day9_dashboard.json'),JSON.stringify({date:'2026-12-02',channels:[{name:'유튜브 예시스토리',followers:3,views:1400}]}));
+  s.syncSources(src); assert.equal(s.get().channels[0].followers,3);
+  writeFileSync(join(src,'day9_retro_input.md'),'# Day 9 (2026-12-02)\n| 유튜브 예시스토리 | **9명** | **2,000회** | 수정 |');
+  s.syncSources(src); assert.equal(s.get().channels[0].followers,3);
+  writeFileSync(join(src,'day10_dashboard.json'),JSON.stringify({date:'2026-12-03',channels:[{name:'유튜브 예시스토리',followers:4,views:1500}]}));
+  s.syncSources(src); assert.equal(s.get().day,10);
+  assert.equal(s.dates().length,2);
+  assert.throws(()=>s.saveSnapshot({date:'2026-12-03',channels:[{name:'유튜브 예시스토리',followers:-1}]}));
+  assert.equal(campaignDay('2026-12-02'),9);
+  s.db.close();
+});
