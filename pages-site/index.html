@@ -13,6 +13,8 @@
     label { display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; }
     input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid #354769; background: #0b111d; color: #fff; font-size: 14px; margin-bottom: 14px; }
     button { width: 100%; padding: 13px; border: 0; border-radius: 12px; background: linear-gradient(135deg, #3b82f6, #10b981); color: #07111e; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .err { display: none; margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; background: rgba(244,63,94,.14); border: 1px solid rgba(244,63,94,.42); color: #fda4af; font-size: 12.5px; line-height: 1.45; }
+    .err.show { display: block; }
     .note { margin-top: 16px; font-size: 12px; color: #7e92b2; line-height: 1.5; }
     a { color: #7dd3fc; }
   </style>
@@ -20,12 +22,13 @@
 <body>
   <main class="card">
     <h1>🤖 AI Review Desk 모바일 리모컨</h1>
-    <p>내 PC에서 실행 중인 <strong>AI Review Desk</strong> 터널 주소와 전용 접속 키를 입력하면 폰에서 바로 제미나이·코덱스와 대화할 수 있습니다. (보안상 키는 서버에 저장되지 않고 내 폰에만 기억됩니다.)</p>
+    <p>내 PC에서 실행 중인 <strong>AI Review Desk</strong>의 와이파이 주소 또는 터널 주소를 입력하면 폰에서 바로 제미나이·코덱스와 대화할 수 있습니다. (비밀번호는 서버에 저장되지 않고 내 PC 검증에만 쓰입니다.)</p>
+    <div id="err-box" class="err" role="alert"></div>
     <form id="connect-form">
-      <label for="baseUrl">내 PC 터널 또는 와이파이 주소</label>
-      <input id="baseUrl" type="url" placeholder="예: https://xxxx.trycloudflare.com 또는 http://192.168.x.x:43129" required>
-      <label for="accessKey">전용 접속 키 (생략 가능: 이미 로그인된 경우)</label>
-      <input id="accessKey" type="password" placeholder="mobile-access.json의 token">
+      <label for="baseUrl">내 PC 접속 주소 (같은 와이파이 또는 터널 URL)</label>
+      <input id="baseUrl" type="url" placeholder="예: http://192.168.0.10:43129 또는 https://xxxx.trycloudflare.com" required>
+      <label for="accessKey">비밀번호 또는 접속 키 (생략 가능: 이미 로그인된 경우)</label>
+      <input id="accessKey" type="password" inputmode="numeric" placeholder="설정한 비밀번호 4자리 또는 접속 키">
       <button type="submit">내 PC AI 채팅방 열기</button>
     </form>
     <p class="note">
@@ -35,14 +38,32 @@
   <script>
     const urlInput = document.getElementById('baseUrl');
     const keyInput = document.getElementById('accessKey');
-    try { urlInput.value = localStorage.getItem('ard_last_url') || ''; } catch {}
+    const errBox = document.getElementById('err-box');
+    const showErr = (msg) => {
+      errBox.textContent = msg || '';
+      errBox.classList.toggle('show', Boolean(msg));
+    };
+    const qsHost = new URLSearchParams(location.search).get('host');
+    try {
+      urlInput.value = (qsHost || localStorage.getItem('ard_last_url') || '').trim();
+    } catch {}
     document.getElementById('connect-form').addEventListener('submit', (e) => {
       e.preventDefault();
+      showErr('');
       const base = urlInput.value.trim().replace(/\/+$/, '');
       if (!base) return;
-      try { localStorage.setItem('ard_last_url', base); } catch {}
+      let parsed;
+      try {
+        parsed = new URL(base);
+      } catch {
+        return showErr('올바른 주소(http:// 또는 https:// 로 시작)를 입력해 주세요.');
+      }
+      if (parsed.origin === location.origin || parsed.hostname.endsWith('.github.io')) {
+        return showErr('이 GitHub 안내 주소가 아니라, 내 PC에서 실행 중인 주소(예: http://192.168.x.x:43129 또는 trycloudflare.com 주소)를 입력해 주세요.');
+      }
+      try { localStorage.setItem('ard_last_url', parsed.origin); } catch {}
       const key = keyInput.value.trim();
-      location.href = key ? `${base}/pair?k=${encodeURIComponent(key)}` : `${base}/#native-room`;
+      location.href = key ? `${parsed.origin}/pair?k=${encodeURIComponent(key)}` : `${parsed.origin}/#native-room`;
     });
   </script>
 </body>
