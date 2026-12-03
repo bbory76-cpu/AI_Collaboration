@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AI Review Desk · 모바일 연결 포털</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 20px; background: #0d1320; color: #eef3fc; font-family: system-ui, -apple-system, sans-serif; }
+    .card { width: min(100%, 440px); padding: 26px 22px; border-radius: 22px; background: #151e30; border: 1px solid #2b3b5a; box-shadow: 0 18px 44px rgba(0,0,0,.45); }
+    h1 { margin: 0 0 8px; font-size: 21px; }
+    p { margin: 0 0 18px; color: #9db0cf; font-size: 13.5px; line-height: 1.55; }
+    label { display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; }
+    input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid #354769; background: #0b111d; color: #fff; font-size: 14px; margin-bottom: 14px; }
+    button { width: 100%; padding: 13px; border: 0; border-radius: 12px; background: linear-gradient(135deg, #3b82f6, #10b981); color: #07111e; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .note { margin-top: 16px; font-size: 12px; color: #7e92b2; line-height: 1.5; }
+    a { color: #7dd3fc; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>🤖 AI Review Desk 모바일 리모컨</h1>
+    <p>내 PC에서 실행 중인 <strong>AI Review Desk</strong> 터널 주소와 전용 접속 키를 입력하면 폰에서 바로 제미나이·코덱스와 대화할 수 있습니다. (보안상 키는 서버에 저장되지 않고 내 폰에만 기억됩니다.)</p>
+    <form id="connect-form">
+      <label for="baseUrl">내 PC 터널 또는 와이파이 주소</label>
+      <input id="baseUrl" type="url" placeholder="예: https://xxxx.trycloudflare.com 또는 http://192.168.x.x:43129" required>
+      <label for="accessKey">전용 접속 키 (생략 가능: 이미 로그인된 경우)</label>
+      <input id="accessKey" type="password" placeholder="mobile-access.json의 token">
+      <button type="submit">내 PC AI 채팅방 열기</button>
+    </form>
+    <p class="note">
+      PC 앱(.exe) 및 소스 내려받기: <a href="https://github.com/bbory76-cpu/AI_Collaboration" target="_blank" rel="noopener">GitHub 저장소 ↗</a>
+    </p>
+  </main>
+  <script>
+    const urlInput = document.getElementById('baseUrl');
+    const keyInput = document.getElementById('accessKey');
+    try { urlInput.value = localStorage.getItem('ard_last_url') || ''; } catch {}
+    document.getElementById('connect-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const base = urlInput.value.trim().replace(/\/+$/, '');
+      if (!base) return;
+      try { localStorage.setItem('ard_last_url', base); } catch {}
+      const key = keyInput.value.trim();
+      location.href = key ? `${base}/pair?k=${encodeURIComponent(key)}` : `${base}/#native-room`;
+    });
+  </script>
+</body>
+</html>
